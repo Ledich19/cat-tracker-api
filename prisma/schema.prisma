@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Cat {
+  id        Int       @id @default(autoincrement())
+  name      String
+  breed     String?
+  age       Float?
+  weight    Float?
+  notes     String?
+  photoUrl  String?
+  createdAt DateTime  @default(now()) @map("created_at")
+  feedings  Feeding[]
+
+  @@map("cats")
+}
+
+model FoodType {
+  id                   Int       @id @default(autoincrement())
+  name                 String
+  description          String?
+  defaultIntervalHours Float     @default(4) @map("default_interval_hours")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  feedings             Feeding[]
+
+  @@map("food_types")
+}
+
+model Feeding {
+  id         Int      @id @default(autoincrement())
+  cat        Cat      @relation(fields: [catId], references: [id], onDelete: Cascade)
+  catId      Int      @map("cat_id")
+  foodType   FoodType @relation(fields: [foodTypeId], references: [id], onDelete: Cascade)
+  foodTypeId Int      @map("food_type_id")
+  portion    Float?
+  fedAt      DateTime @map("fed_at")
+  notes      String?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@map("feedings")
+}
